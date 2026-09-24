@@ -49,7 +49,7 @@ in
 
     githubConfigUrl = mkOption {
       type = types.str;
-      example = "https://github.com/dashdotme/flo_tracker";
+      example = "https://github.com/dashdotme/kindeavours";
       description = "Repository, organisation or enterprise URL the runners register against.";
     };
 

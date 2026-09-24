@@ -31,10 +31,10 @@
 
   networking.hostName = "home_desktop";
 
-  # self-hosted GitHub Actions runners (`runs-on: kinbots`) for flo_tracker
+  # self-hosted GitHub Actions runners (`runs-on: kinbots`) for kindeavours
   services.arcRunners = {
     enable = true;
-    githubConfigUrl = "https://github.com/dashdotme/flo_tracker";
+    githubConfigUrl = "https://github.com/dashdotme/kindeavours";
     scaleSetName = "kinbots";
     maxRunners = 2;
     githubTokenFile = "/var/lib/secrets/kinbots/github-token";
