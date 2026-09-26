@@ -31,6 +31,10 @@
 
   networking.hostName = "home_desktop";
 
+  users.users.dash.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICT/5AS1je9Z9CSVjnhW9X/NurPDRKQI6nJTAj7UMBHo framework"
+  ];
+
   # self-hosted GitHub Actions runners (`runs-on: kinbots`) for kindeavours
   services.arcRunners = {
     enable = true;
