@@ -81,6 +81,15 @@ in
       description = "Maximum concurrent runners (one job each).";
     };
 
+    runnerResources = mkOption {
+      type = types.attrs;
+      default = {
+        requests = { cpu = "2"; memory = "6Gi"; };
+        limits = { cpu = "3"; memory = "12Gi"; };
+      };
+      description = "Kubernetes resources for each runner container. With maxRunners = 2 this caps CI at 6 CPU / 24Gi so two full gates run side by side without starving the desktop; the dind sidecar is not limited.";
+    };
+
     storageDir = mkOption {
       type = types.nullOr types.str;
       default = null;
@@ -198,7 +207,7 @@ in
             image = imageRef;
             imagePullPolicy = "Never";
             command = [ "/home/runner/run.sh" ];
-            resources = { }; # no requests or limits
+            resources = cfg.runnerResources;
             env = [
               { name = "DOCKER_HOST"; value = "unix:///var/run/docker.sock"; }
               { name = "RUNNER_WAIT_FOR_DOCKER_IN_SECONDS"; value = "120"; }
