@@ -112,23 +112,6 @@
       #   acmeMail = "dash@dashdot.me"; # Required for ACME-bot
       # };
     };
-
-    # transmission = {
-      # enable = true;
-      # vpn.enable = true;
-      # peerPort = 50000; # Set this to the port forwarded by your VPN
-    # };
-
-    # It is possible for this module to run the *Arrs through a VPN, but it
-    # is generally not recommended, as it can cause rate-limiting issues.
-    # bazarr.enable = true;
-    # lidarr.enable = true;
-    # prowlarr.enable = true;
-    # radarr.enable = true;
-    # readarr.enable = true;
-    # sonarr.enable = true;
-    # jellyseerr.enable = true;
-    # sabnzbd.enable = true;
   };
 
 }

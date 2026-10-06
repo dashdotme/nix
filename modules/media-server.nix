@@ -44,9 +44,8 @@ in
       lidarr.enable = mkEnableOption "Lidarr music manager";
       prowlarr.enable = mkEnableOption "Prowlarr indexer manager";
       radarr.enable = mkEnableOption "Radarr movie manager";
-      readarr.enable = mkEnableOption "Readarr book manager";
       sonarr.enable = mkEnableOption "Sonarr TV manager";
-      jellyseerr.enable = mkEnableOption "Jellyseerr request manager";
+      seerr.enable = mkEnableOption "Jellyseerr request manager";
       flaresolverr.enable = mkEnableOption "FlareSolverr CAPTCHA solver";
     };
 
@@ -106,9 +105,8 @@ in
       lidarr.enable = cfg.services.lidarr.enable;
       prowlarr.enable = cfg.services.prowlarr.enable;
       radarr.enable = cfg.services.radarr.enable;
-      readarr.enable = cfg.services.readarr.enable;
       sonarr.enable = cfg.services.sonarr.enable;
-      jellyseerr.enable = cfg.services.jellyseerr.enable;
+      seerr.enable = cfg.services.seerr.enable;
     };
 
     services.flaresolverr = mkIf cfg.services.flaresolverr.enable {

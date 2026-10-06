@@ -171,6 +171,7 @@
     # harnesses
     claude-code
     opencode
+    codex
 
     thunderbird
     libreoffice
@@ -211,7 +212,7 @@
       # 26.05's neovim module always generates init.lua (for the provider
       # host paths), which clobbers the LazyVim starter's init.lua. Re-add
       # the bootstrap so it loads lua/config/lazy.lua from ~/.config/nvim.
-      extraLuaConfig = ''
+      initLua = ''
         require("config.lazy")
       '';
     };
