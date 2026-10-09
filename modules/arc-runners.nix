@@ -123,7 +123,7 @@ in
   config = mkIf cfg.enable {
 
     # === k3s ===
-    environment.systemPackages = [ pkgs.kubectl pkgs.kubernetes-helm ];
+    environment.systemPackages = [ pkgs.kubectl pkgs.kubernetes-helm pkgs.k9s ];
     environment.variables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
 
     # pod <-> pod and pod <-> host traffic; the api server stays closed to the lan
