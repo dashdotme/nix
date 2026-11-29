@@ -70,7 +70,10 @@
       };
 
       darwinConfigurations = {
-        macbook = mkDarwinSystem [ ];
+        dpebook = mkDarwinSystem [
+          ./modules/karabiner.nix
+          ./cfg-dpebook-only.nix
+        ];
       };
     };
 

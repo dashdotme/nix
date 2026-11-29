@@ -1,5 +1,6 @@
-{ pkgs, self, ... }:
+{ lib, pkgs, self, ... }:
 {
+  imports = [ ./modules/oh-my-zsh-darwin.nix ];
 
   nix = {
     package = pkgs.nixVersions.latest;
@@ -20,7 +21,13 @@
     permittedInsecurePackages = [ "electron-39.8.10" ];
   };
 
-  system.primaryUser = "dashvallance";
+  time.timeZone = "Australia/Brisbane";
+
+  fonts.packages = with pkgs; [
+    lexend
+    font-awesome
+    nerd-fonts.jetbrains-mono
+  ];
 
   # below currently serves in place of a home manager config for darwin
   environment.systemPackages = with pkgs; [
@@ -50,6 +57,40 @@
     fnm
     chezmoi
     rclone
+    git
+    gh
+    gitui
+    bat
+    dua
+    tokei
+    procs
+    ripgrep-all
+    tree-sitter
+    imagemagick
+    uutils-coreutils-noprefix # gnu-style coreutils, like linux
+
+    # ai
+    claude-code
+    codex
+    opencode
+
+    # languages
+    uv
+    deno
+    go
+    gotools
+    nodejs_22
+    rustup
+    cargo-expand
+    cargo-watch
+    cargo-edit
+    cargo-audit
+    cargo-info
+    rusty-man
+
+    # clouds
+    awscli2
+    doctl
 
     # nix
     direnv
@@ -59,6 +100,17 @@
     iftop
     nload
     ipcalc
+    nmap
+    mtr
+    iperf3
+    socat
+    websocat
+    httpie
+    siege
+    whois
+    dnsutils
+    ngrok
+    proxychains-ng
 
     # lsps
     shellcheck
@@ -129,6 +181,7 @@
       "postgresql@14"
       "postgresql@15"
       "postgresql@16"
+      { name = "postgresql@17"; start_service = true; link = true; } # matches linux hosts
 
       "pyenv-virtualenv"
 
@@ -143,17 +196,22 @@
     ];
 
     casks = [
-      "aerospace"
       "dotnet-sdk"
       "ghostty@tip"
       "orbstack"
       "visual-studio-code"
+
+      "bitwarden"
+      "google-chrome"
+      "firefox"
+      "obsidian"
+      "spotify"
+      "keymapp" # zsa voyager
     ];
 
     taps = [
       "hashicorp/tap"
       "microsoft/mssql-release"
-      "nikitabobko/tap"
     ];
 
   };
