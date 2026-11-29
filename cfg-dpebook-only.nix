@@ -1,8 +1,8 @@
 { ... }:
 {
-  # dpebook (macbook)
-  networking.hostName = "dpebook";
-  networking.computerName = "dpebook";
+  # hostname/computer name are managed outside this config - setting them here
+  # would fight that on every rebuild. "dpebook" is just the flake attr, so
+  # rebuild with an explicit `--flake /etc/nixos#dpebook`.
   system.primaryUser = "dash.vallance";
 
   # tiling WM - closest to hyprland (dwindle layout). config lives in chezmoi
