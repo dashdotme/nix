@@ -1,10 +1,13 @@
-# Karabiner-Elements: make Ctrl behave like it does on Linux.
+# Karabiner-Elements: PC-style modifiers on a Mac keyboard.
 #
-# Outside terminals, Ctrl+<key> is sent as Cmd+<key>, so Ctrl+C/V/T/W/F/etc.
-# do what they do on Linux. Cmd itself is left alone (Cmd+Tab, Cmd+Space and
-# so on still work), and it gives you a real Ctrl if an app ever needs one.
-# In terminals, Ctrl stays Ctrl (SIGINT, vim, fzf), and Ctrl+Shift+C/V
-# copy and paste, like Ghostty on Linux.
+# - Cmd and Ctrl are swapped everywhere (simple modification), so the key in
+#   the Ctrl position does Cmd things: Ctrl+C/V/T/W/F/etc. work like on Linux.
+# - Word vs line text navigation is swapped to match: physical Ctrl+Left/Right
+#   (Cmd after the swap) moves by word, Option+Left/Right jumps to line
+#   start/end. Shift is allowed for selection. Backspace follows the same split.
+#
+# Complex rules see keys after simple modifications, so they match on
+# "command" for the physical Ctrl key.
 #
 # The config is copied (not symlinked) into ~/.config/karabiner on every
 # rebuild. Karabiner can still write to it, but changes made in its GUI get
@@ -13,54 +16,41 @@
 let
   user = config.system.primaryUser;
 
-  terminals = [
-    "^com\\.mitchellh\\.ghostty"
-    "^com\\.apple\\.Terminal$"
-    "^com\\.googlecode\\.iterm2$"
+  swap = a: b: [
+    { from.key_code = a; to = [{ key_code = b; }]; }
+    { from.key_code = b; to = [{ key_code = a; }]; }
   ];
-  notInTerminal = [{ type = "frontmost_application_unless"; bundle_identifiers = terminals; }];
-  inTerminal = [{ type = "frontmost_application_if"; bundle_identifiers = terminals; }];
 
-  # Keys whose Ctrl combos get turned into Cmd combos. Tab and the arrow keys
-  # are left out on purpose: Ctrl+Tab still switches browser tabs, and
-  # Ctrl+arrows keep their macOS meaning (switch Space).
-  ctrlToCmdKeys =
-    lib.stringToCharacters "abcdefghijklmnopqrstuvwxyz0123456789"
-    ++ [ "comma" "period" "slash" "hyphen" "equal_sign" "open_bracket" "close_bracket" ];
-
-  remap = conditions: from: fromMods: toMods: {
+  remap = key: fromMod: toMod: withShift: {
     type = "basic";
-    from = { key_code = from; modifiers = { mandatory = fromMods; optional = [ "shift" ]; }; };
-    to = [{ key_code = from; modifiers = toMods; }];
-    inherit conditions;
+    from = {
+      key_code = key;
+      modifiers = { mandatory = [ fromMod ]; } // lib.optionalAttrs withShift { optional = [ "shift" ]; };
+    };
+    to = [{ key_code = key; modifiers = [ toMod ]; }];
   };
+
+  swapWordLine = key: withShift: [
+    (remap key "command" "option" withShift)
+    (remap key "option" "command" withShift)
+  ];
 
   karabinerConfig = {
     global.show_in_menu_bar = true;
     profiles = [{
       name = "Default";
       selected = true;
-      complex_modifications.rules = [
-        {
-          description = "Linux-style Ctrl outside terminals";
-          manipulators =
-            map (k: remap notInTerminal k [ "control" ] [ "left_command" ]) ctrlToCmdKeys
-            ++ [
-              # Ctrl+Backspace deletes a word
-              (remap notInTerminal "delete_or_backspace" [ "control" ] [ "left_option" ])
-            ];
-        }
-        {
-          description = "Ctrl+Shift+C/V copy/paste in terminals";
-          manipulators = map
-            (k: {
-              type = "basic";
-              from = { key_code = k; modifiers.mandatory = [ "control" "shift" ]; };
-              to = [{ key_code = k; modifiers = [ "left_command" ]; }];
-              conditions = inTerminal;
-            }) [ "c" "v" ];
-        }
-      ];
+      virtual_hid_keyboard.keyboard_type_v2 = "ansi";
+      simple_modifications =
+        swap "left_command" "left_control"
+        ++ swap "right_command" "right_control";
+      complex_modifications.rules = [{
+        description = "Swap word/line nav: physical Ctrl (Cmd after swap) = word, Option = line";
+        manipulators =
+          swapWordLine "left_arrow" true
+          ++ swapWordLine "right_arrow" true
+          ++ swapWordLine "delete_or_backspace" false;
+      }];
     }];
   };
 
