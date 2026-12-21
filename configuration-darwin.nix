@@ -67,7 +67,13 @@
     ripgrep-all
     tree-sitter
     imagemagick
+    duti
+    smartmontools
     uutils-coreutils-noprefix # gnu-style coreutils, like linux
+
+    # browsers
+    firefox
+    google-chrome
 
     # ai
     claude-code
@@ -75,6 +81,7 @@
     opencode
 
     # languages
+    python313
     uv
     deno
     go
@@ -91,6 +98,7 @@
     # clouds
     awscli2
     doctl
+    kubectx
 
     # nix
     direnv
@@ -106,6 +114,7 @@
     socat
     websocat
     httpie
+    libmemcached
     siege
     whois
     dnsutils
@@ -155,6 +164,11 @@
 
   ];
 
+  # mssql-tools formulae otherwise block `brew bundle` on a hidden EULA prompt
+  environment.etc."homebrew/brew.env".text = ''
+    HOMEBREW_ACCEPT_EULA=Y
+  '';
+
   homebrew = {
     enable = true;
     onActivation = {
@@ -164,30 +178,20 @@
     brews = [
 
       "azcopy"
-      "azure-cli"
-      "azure-functions-core-tools@4"
+      "azure/functions/azure-functions-core-tools@4"
 
-      "microsoft/mssql-release/mssql-tools"
       "microsoft/mssql-release/mssql-tools18"
 
       "hashicorp/tap/terraform"
       "hashicorp/tap/packer"
 
+      "kubernetes-cli"
+
       "powershell"
 
-      "duti" # CLI - fix file associations
-      "smartmontools" # hardware monitoring
-
-      "postgresql@14"
-      "postgresql@15"
-      "postgresql@16"
       { name = "postgresql@17"; start_service = true; link = true; } # matches linux hosts
 
       "pyenv-virtualenv"
-
-      "python@3.13"
-
-      "libmemcached"
 
       "clamav"
 
@@ -196,20 +200,23 @@
     ];
 
     casks = [
+      "azure-cli"
+      "copilot-cli"
       "dotnet-sdk"
+      "git-credential-manager"
       "ghostty@tip"
       "orbstack"
       "visual-studio-code"
 
       "bitwarden"
-      "google-chrome"
-      "firefox"
       "obsidian"
       "spotify"
       "keymapp" # zsa voyager
     ];
 
-    taps = [
+    # Homebrew refuses to load formulae from non-official taps unless trusted
+    taps = map (name: { inherit name; trusted = true; }) [
+      "azure/functions"
       "hashicorp/tap"
       "microsoft/mssql-release"
     ];
