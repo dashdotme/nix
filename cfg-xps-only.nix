@@ -58,7 +58,6 @@
   environment.systemPackages = with pkgs; [
     thunderbolt
     jellyfin
-    stremio
 
     # casting eg. to chromecast
     gnome-network-displays
