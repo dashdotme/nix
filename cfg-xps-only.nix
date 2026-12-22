@@ -57,7 +57,6 @@
   networking.hostName = "xps";
   environment.systemPackages = with pkgs; [
     thunderbolt
-    torrential
     jellyfin
     stremio
 
