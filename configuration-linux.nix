@@ -136,6 +136,14 @@
     withUWSM = true;
   };
 
+  # stopping this unit logs out the graphical session (OnSuccess=wayland-session-shutdown.target),
+  # and its store paths change on most flake bumps - so never restart it during a switch
+  systemd.user.services."wayland-session-bindpid@" = {
+    overrideStrategy = "asDropin";
+    restartIfChanged = false;
+    enableDefaultPath = false;
+  };
+
   # x11 and traditional desktop environments
   services.xserver = {
     # if using gnome/kde
