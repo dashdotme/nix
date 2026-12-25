@@ -169,13 +169,13 @@
     imagemagick
 
     # harnesses
-    claude-code
     opencode
     codex
 
     thunderbird
     libreoffice
     betterdiscordctl
+    teams-for-linux
   ];
 
   home.activation.betterdiscord = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

@@ -78,7 +78,7 @@
     };
     services = {
       jellyfin.enable = true;
-      transmission.enable = true;
+      # transmission.enable = true;
       bazarr.enable = true;
       lidarr.enable = true;
       prowlarr.enable = true;
@@ -87,10 +87,10 @@
       seerr.enable = true;
       flaresolverr.enable = true;
     };
-    transmission.extraSettings = {
-      rpc-host-whitelist = "transmission.local,localhost";
-      rpc-host-whitelist-enabled = true;
-    };
+    # transmission.extraSettings = {
+    #   rpc-host-whitelist = "transmission.local,localhost";
+    #   rpc-host-whitelist-enabled = true;
+    # };
   };
 
 }
