@@ -24,11 +24,11 @@
 let
   # Bump together with the digest/hash:
   #   nix run nixpkgs#nix-prefetch-docker -- --image-name ghcr.io/actions/actions-runner --image-tag <v>
-  runnerVersion = "2.337.0";
+  runnerVersion = "2.338.2";
   base = dockerTools.pullImage {
     imageName = "ghcr.io/actions/actions-runner";
-    imageDigest = "sha256:e5496277be5d09bc968b3d64911b74e219ac4a3f2edce956a3ecf9271bea1ef4";
-    hash = "sha256-8kvFXvzLgLUssnF/ktQ3cx2/0omYybEZP9sSc6n5cJY=";
+    imageDigest = "sha256:6d0b2d80d80f143f77dcb676e50920100bbb547e39e883454d57f45ab8c31300";
+    hash = "sha256-Wcn1BRGuHvsz2rQCMDqtoR4bZ9C/2OMmjrmRtxdt/wc=";
     finalImageName = "ghcr.io/actions/actions-runner";
     finalImageTag = runnerVersion;
   };
