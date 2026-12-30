@@ -262,6 +262,86 @@
     executable = true;
   };
 
+  # region screen recorder, toggled by hyprland binds: `record-region mp4|gif` starts, running it again stops
+  # `record-region status` feeds the waybar indicator (custom/recording, signal 8)
+  home.file.".local/bin/record-region".source = lib.getExe (pkgs.writeShellApplication {
+    name = "record-region";
+    runtimeInputs = with pkgs; [ wf-recorder slurp ffmpeg wl-clipboard libnotify procps util-linux coreutils ];
+    text = ''
+      mode="''${1:-mp4}"
+      state="$XDG_RUNTIME_DIR/record-region"
+      pidfile="$state/pid"
+      mkdir -p "$state"
+
+      case "$mode" in
+        status)
+          if [ -e "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+            echo '{"text": "●", "tooltip": "Recording - click to stop", "class": "recording"}'
+          fi
+          exit 0
+          ;;
+        stop | mp4 | gif) ;;
+        *) echo "usage: record-region [mp4|gif|stop|status]" >&2; exit 2 ;;
+      esac
+
+      # the lock is held for the whole life of a recording, so a pidfile without it is stale
+      exec 9>"$state/lock"
+      if flock -n 9; then busy=false; else busy=true; fi
+
+      if $busy; then
+        # no pidfile: still selecting a region, or converting to gif
+        if [ -e "$pidfile" ]; then kill -INT "$(cat "$pidfile")" || true; fi
+        exit 0
+      fi
+      rm -f "$pidfile"
+      [ "$mode" != stop ] || exit 0
+
+      refresh_bar() { pkill -RTMIN+8 waybar || true; }
+      tmp=""
+      cleanup() {
+        rm -f "$pidfile"
+        [ -z "$tmp" ] || rm -rf "$tmp"
+        refresh_bar
+      }
+      trap cleanup EXIT
+
+      region=$(slurp) || exit 0 # selection cancelled
+
+      dir="$HOME/Videos"
+      mkdir -p "$dir"
+      out="$dir/recording-$(date +%Y%m%d-%H%M%S).$mode"
+      video="$out"
+      if [ "$mode" = gif ]; then
+        tmp=$(mktemp -d)
+        video="$tmp/video.mp4"
+      fi
+
+      # h264 needs even dimensions; --no-damage keeps timing right when the screen is static
+      wf-recorder --no-damage -g "$region" -c libx264 -x yuv420p \
+        -F "scale=trunc(iw/2)*2:trunc(ih/2)*2" -f "$video" >"$state/log" 2>&1 9>&- &
+      pid=$!
+      echo "$pid" >"$pidfile"
+      refresh_bar
+      wait "$pid" || true
+      rm -f "$pidfile"
+      refresh_bar
+
+      if [ "$mode" = gif ] && [ -s "$video" ]; then
+        ffmpeg -v error -y -i "$video" \
+          -vf "fps=15,scale='min(960,iw)':-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" \
+          "$out" >>"$state/log" 2>&1 || rm -f "$out"
+      fi
+
+      if [ ! -s "$out" ]; then
+        notify-send -u critical "Recording failed" "See $state/log" 9>&-
+        exit 1
+      fi
+
+      printf 'file://%s\r\n' "$out" | wl-copy --type text/uri-list 9>&-
+      notify-send "Recording saved" "$out (copied)" 9>&-
+    '';
+  });
+
   xdg.desktopEntries.feh-browser = {
     name = "Feh";
     genericName = "Image Viewer";

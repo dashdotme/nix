@@ -235,6 +235,8 @@
     grim # screenshot
     slurp # select area (for screens)
     satty # annotate screenshot
+    wf-recorder # record screen (see record-region in home.nix)
+    ffmpeg # gif conversion for recordings
     feh # shell image viewer
 
     # waybar deps
